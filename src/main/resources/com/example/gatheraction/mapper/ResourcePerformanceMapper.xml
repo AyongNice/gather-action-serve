@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.gatheraction.mapper.ResourcePerformanceMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.gatheraction.entity.ResourcePerformance">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="page_event_id" property="pageEventId" jdbcType="BIGINT"/>
+        <result column="project_name" property="projectName" jdbcType="VARCHAR"/>
+        <result column="user_code" property="userCode" jdbcType="VARCHAR"/>
+        <result column="resource_name" property="resourceName" jdbcType="VARCHAR"/>
+        <result column="resource_type" property="resourceType" jdbcType="VARCHAR"/>
+        <result column="duration" property="duration" jdbcType="DECIMAL"/>
+        <result column="page_url" property="pageUrl" jdbcType="VARCHAR"/>
+        <result column="enter_time" property="enterTime" jdbcType="BIGINT"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, page_event_id, project_name, user_code, resource_name, resource_type,
+        duration, page_url, enter_time, created_at
+    </sql>
+
+    <!-- 插入资源性能数据 -->
+    <insert id="insert" parameterType="com.example.gatheraction.entity.ResourcePerformance">
+        INSERT INTO resource_performance (
+            id, page_event_id, project_name, user_code, resource_name, resource_type,
+            duration, page_url, enter_time
+        ) VALUES (
+            #{id}, #{pageEventId}, #{projectName}, #{userCode}, #{resourceName}, #{resourceType},
+            #{duration}, #{pageUrl}, #{enterTime}
+        )
+    </insert>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resource_performance
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据ID删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM resource_performance WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID更新 -->
+    <update id="updateById" parameterType="com.example.gatheraction.entity.ResourcePerformance">
+        UPDATE resource_performance
+        <set>
+            <if test="pageEventId != null">page_event_id = #{pageEventId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="userCode != null">user_code = #{userCode},</if>
+            <if test="resourceName != null">resource_name = #{resourceName},</if>
+            <if test="resourceType != null">resource_type = #{resourceType},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="pageUrl != null">page_url = #{pageUrl},</if>
+            <if test="enterTime != null">enter_time = #{enterTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据页面事件ID查询 -->
+    <select id="selectByPageEventId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resource_performance
+        WHERE page_event_id = #{pageEventId}
+        ORDER BY duration DESC
+    </select>
+
+    <!-- 根据项目名称查询 -->
+    <select id="selectByProject" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resource_performance
+        WHERE project_name = #{projectName}
+        <if test="resourceType != null and resourceType != ''">
+            AND resource_type = #{resourceType}
+        </if>
+        ORDER BY created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 根据资源类型查询 -->
+    <select id="selectByResourceType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resource_performance
+        WHERE resource_type = #{resourceType}
+        <if test="projectName != null and projectName != ''">
+            AND project_name = #{projectName}
+        </if>
+        ORDER BY duration DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 批量插入 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO resource_performance (
+            id, page_event_id, project_name, user_code, resource_name, resource_type,
+            duration, page_url, enter_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id}, #{item.pageEventId}, #{item.projectName}, #{item.userCode},
+                #{item.resourceName}, #{item.resourceType}, #{item.duration},
+                #{item.pageUrl}, #{item.enterTime}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 统计查询 - 平均加载时间按资源类型 -->
+    <select id="avgDurationByType" resultType="java.util.Map">
+        SELECT 
+            resource_type,
+            AVG(duration) as avg_duration,
+            COUNT(*) as resource_count,
+            MAX(duration) as max_duration,
+            MIN(duration) as min_duration
+        FROM resource_performance
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+        <if test="resourceType != null and resourceType != ''">
+            AND resource_type = #{resourceType}
+        </if>
+        GROUP BY resource_type
+        ORDER BY avg_duration DESC
+    </select>
+
+    <!-- 慢资源查询 -->
+    <select id="selectSlowResources" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM resource_performance
+        WHERE project_name = #{projectName}
+        AND duration > #{threshold}
+        <if test="resourceType != null and resourceType != ''">
+            AND resource_type = #{resourceType}
+        </if>
+        ORDER BY duration DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 资源加载趋势 -->
+    <select id="getResourceTrend" resultType="java.util.Map">
+        SELECT 
+            DATE(created_at) as date,
+            resource_type,
+            AVG(duration) as avg_duration,
+            COUNT(*) as count
+        FROM resource_performance
+        WHERE project_name = #{projectName}
+        AND created_at BETWEEN #{startDate} AND #{endDate}
+        <if test="resourceType != null and resourceType != ''">
+            AND resource_type = #{resourceType}
+        </if>
+        GROUP BY DATE(created_at), resource_type
+        ORDER BY date DESC, avg_duration DESC
+    </select>
+
+    <!-- 热门资源统计 -->
+    <select id="getPopularResources" resultType="java.util.Map">
+        SELECT 
+            resource_name,
+            resource_type,
+            COUNT(*) as load_count,
+            AVG(duration) as avg_duration,
+            MAX(duration) as max_duration
+        FROM resource_performance
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+        GROUP BY resource_name, resource_type
+        ORDER BY load_count DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 删除过期数据 -->
+    <delete id="deleteExpiredData">
+        DELETE FROM resource_performance
+        WHERE created_at &lt; #{expireDate}
+        <if test="projectName != null and projectName != ''">
+            AND project_name = #{projectName}
+        </if>
+    </delete>
+
+    <!-- 统计总数 -->
+    <select id="countByProject" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM resource_performance
+        WHERE project_name = #{projectName}
+        <if test="startDate != null and endDate != null">
+            AND created_at BETWEEN #{startDate} AND #{endDate}
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.gatheraction.mapper.PageVisitEventMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.gatheraction.entity.PageVisitEvent">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="project_name" property="projectName" jdbcType="VARCHAR"/>
+        <result column="user_code" property="userCode" jdbcType="VARCHAR"/>
+        <result column="user_info" property="userInfo" jdbcType="VARCHAR"/>
+        <result column="action_type" property="actionType" jdbcType="VARCHAR"/>
+        <result column="page_url" property="pageUrl" jdbcType="VARCHAR"/>
+        <result column="old_url" property="oldUrl" jdbcType="VARCHAR"/>
+        <result column="enter_time" property="enterTime" jdbcType="BIGINT"/>
+        <result column="leave_time" property="leaveTime" jdbcType="BIGINT"/>
+        <result column="remain_time" property="remainTime" jdbcType="BIGINT"/>
+        <result column="dns_time" property="dnsTime" jdbcType="BIGINT"/>
+        <result column="tcp_time" property="tcpTime" jdbcType="BIGINT"/>
+        <result column="white_screen_time" property="whiteScreenTime" jdbcType="BIGINT"/>
+        <result column="dom_time" property="domTime" jdbcType="BIGINT"/>
+        <result column="load_time" property="loadTime" jdbcType="BIGINT"/>
+        <result column="avail_width" property="availWidth" jdbcType="VARCHAR"/>
+        <result column="avail_height" property="availHeight" jdbcType="VARCHAR"/>
+        <result column="resolution" property="resolution" jdbcType="VARCHAR"/>
+        <result column="system_type" property="systemType" jdbcType="VARCHAR"/>
+        <result column="phone_brand" property="phoneBrand" jdbcType="VARCHAR"/>
+        <result column="phone_version" property="phoneVersion" jdbcType="VARCHAR"/>
+        <result column="latitude" property="latitude" jdbcType="DECIMAL"/>
+        <result column="longitude" property="longitude" jdbcType="DECIMAL"/>
+        <result column="position_json" property="positionJson" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, project_name, user_code, user_info, action_type, page_url, old_url,
+        enter_time, leave_time, remain_time, dns_time, tcp_time, white_screen_time,
+        dom_time, load_time, avail_width, avail_height, resolution, system_type,
+        phone_brand, phone_version, latitude, longitude, position_json, created_at
+    </sql>
+
+    <!-- 插入页面访问事件 -->
+    <insert id="insert" parameterType="com.example.gatheraction.entity.PageVisitEvent">
+        INSERT INTO page_visit_events (
+            id, project_name, user_code, user_info, action_type, page_url, old_url,
+            enter_time, leave_time, remain_time, dns_time, tcp_time, white_screen_time,
+            dom_time, load_time, avail_width, avail_height, resolution, system_type,
+            phone_brand, phone_version, latitude, longitude, position_json
+        ) VALUES (
+            #{id}, #{projectName}, #{userCode}, #{userInfo}, #{actionType}, #{pageUrl}, #{oldUrl},
+            #{enterTime}, #{leaveTime}, #{remainTime}, #{dnsTime}, #{tcpTime}, #{whiteScreenTime},
+            #{domTime}, #{loadTime}, #{availWidth}, #{availHeight}, #{resolution}, #{systemType},
+            #{phoneBrand}, #{phoneVersion}, #{latitude}, #{longitude}, #{positionJson}
+        )
+    </insert>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM page_visit_events
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据ID删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM page_visit_events WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID更新 -->
+    <update id="updateById" parameterType="com.example.gatheraction.entity.PageVisitEvent">
+        UPDATE page_visit_events
+        <set>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="userCode != null">user_code = #{userCode},</if>
+            <if test="userInfo != null">user_info = #{userInfo},</if>
+            <if test="actionType != null">action_type = #{actionType},</if>
+            <if test="pageUrl != null">page_url = #{pageUrl},</if>
+            <if test="oldUrl != null">old_url = #{oldUrl},</if>
+            <if test="enterTime != null">enter_time = #{enterTime},</if>
+            <if test="leaveTime != null">leave_time = #{leaveTime},</if>
+            <if test="remainTime != null">remain_time = #{remainTime},</if>
+            <if test="dnsTime != null">dns_time = #{dnsTime},</if>
+            <if test="tcpTime != null">tcp_time = #{tcpTime},</if>
+            <if test="whiteScreenTime != null">white_screen_time = #{whiteScreenTime},</if>
+            <if test="domTime != null">dom_time = #{domTime},</if>
+            <if test="loadTime != null">load_time = #{loadTime},</if>
+            <if test="availWidth != null">avail_width = #{availWidth},</if>
+            <if test="availHeight != null">avail_height = #{availHeight},</if>
+            <if test="resolution != null">resolution = #{resolution},</if>
+            <if test="systemType != null">system_type = #{systemType},</if>
+            <if test="phoneBrand != null">phone_brand = #{phoneBrand},</if>
+            <if test="phoneVersion != null">phone_version = #{phoneVersion},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="positionJson != null">position_json = #{positionJson},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据项目名称和用户编码查询 -->
+    <select id="selectByProjectAndUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM page_visit_events
+        WHERE project_name = #{projectName}
+        <if test="userCode != null and userCode != ''">
+            AND user_code = #{userCode}
+        </if>
+        ORDER BY created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 根据页面URL查询 -->
+    <select id="selectByPageUrl" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM page_visit_events
+        WHERE page_url = #{pageUrl}
+        <if test="projectName != null and projectName != ''">
+            AND project_name = #{projectName}
+        </if>
+        ORDER BY created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 根据时间范围查询 -->
+    <select id="selectByTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM page_visit_events
+        WHERE enter_time BETWEEN #{startTime} AND #{endTime}
+        <if test="projectName != null and projectName != ''">
+            AND project_name = #{projectName}
+        </if>
+        ORDER BY enter_time DESC
+    </select>
+
+    <!-- 批量插入 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO page_visit_events (
+            id, project_name, user_code, user_info, action_type, page_url, old_url,
+            enter_time, leave_time, remain_time, dns_time, tcp_time, white_screen_time,
+            dom_time, load_time, avail_width, avail_height, resolution, system_type,
+            phone_brand, phone_version, latitude, longitude, position_json
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id}, #{item.projectName}, #{item.userCode}, #{item.userInfo}, #{item.actionType},
+                #{item.pageUrl}, #{item.oldUrl}, #{item.enterTime}, #{item.leaveTime},
+                #{item.remainTime}, #{item.dnsTime}, #{item.tcpTime}, #{item.whiteScreenTime},
+                #{item.domTime}, #{item.loadTime}, #{item.availWidth}, #{item.availHeight},
+                #{item.resolution}, #{item.systemType}, #{item.phoneBrand}, #{item.phoneVersion},
+                #{item.latitude}, #{item.longitude}, #{item.positionJson}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 统计查询 - 页面访问次数 -->
+    <select id="countPageViews" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM page_visit_events
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+        <if test="actionType != null and actionType != ''">
+            AND action_type = #{actionType}
+        </if>
+    </select>
+
+    <!-- 统计查询 - 平均停留时间 -->
+    <select id="avgRemainTime" resultType="java.lang.Double">
+        SELECT AVG(remain_time)
+        FROM page_visit_events
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+        AND remain_time IS NOT NULL
+        AND remain_time > 0
+    </select>
+
+    <!-- 统计查询 - 平均加载时间 -->
+    <select id="avgLoadTime" resultType="java.lang.Double">
+        SELECT AVG(
+            COALESCE(dns_time, 0) + 
+            COALESCE(tcp_time, 0) + 
+            COALESCE(white_screen_time, 0) + 
+            COALESCE(dom_time, 0) + 
+            COALESCE(load_time, 0)
+        ) as avg_total_load_time
+        FROM page_visit_events
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+    </select>
+
+    <!-- 热门页面统计 -->
+    <select id="getPopularPages" resultType="java.util.Map">
+        SELECT 
+            page_url,
+            COUNT(*) as visit_count,
+            AVG(remain_time) as avg_remain_time
+        FROM page_visit_events
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+        GROUP BY page_url
+        ORDER BY visit_count DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+</mapper>

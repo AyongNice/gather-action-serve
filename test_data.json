@@ -1,0 +1,80 @@
+[
+  {
+    "actionType": "pageLoad",
+    "pageUrl": "https://example.com/page1",
+    "projectName": "test-project",
+    "userInfo": {
+      "userCode": "user123",
+      "userName": "测试用户"
+    },
+    "entetTim": 1691234567890,
+    "leaveTime": 1691234577890,
+    "remainTime": 10000,
+    "DNS": 50,
+    "TCP": 30,
+    "WhitecrSeend": 200,
+    "DOM": 500,
+    "Load": 1000,
+    "allResource": [
+      {
+        "name": "https://example.com/style.css",
+        "duration": 120.5
+      },
+      {
+        "name": "https://example.com/script.js",
+        "duration": 85.2
+      }
+    ],
+    "availWidth": "1920",
+    "availHeight": "1080",
+    "resolution": "1920x1080",
+    "systemType": "Windows",
+    "phoneVision": "10.0",
+    "phoneBrand": "PC",
+    "position": "位置获取失败"
+  },
+  {
+    "actionType": "click",
+    "pageUrl": "https://example.com/page1",
+    "projectName": "test-project",
+    "userInfo": {
+      "userCode": "user123",
+      "userName": "测试用户"
+    },
+    "id": "click-001",
+    "elementText": "点击按钮",
+    "elementEevent": "click",
+    "availWidth": "1920",
+    "availHeight": "1080",
+    "resolution": "1920x1080",
+    "systemType": "Windows",
+    "phoneVision": "10.0",
+    "phoneBrand": "PC",
+    "position": {
+      "latitude": 39.9042,
+      "longitude": 116.4074,
+      "accuracy": 10
+    }
+  },
+  {
+    "actionType": "click-img",
+    "pageUrl": "https://example.com/page2",
+    "projectName": "test-project",
+    "userInfo": {
+      "userCode": "user456",
+      "userName": "另一个用户"
+    },
+    "id": "img-click-001",
+    "elementText": "图片描述",
+    "elementEevent": "click",
+    "imgSrc": "https://example.com/image.jpg",
+    "businessData": "产品图片",
+    "availWidth": "375",
+    "availHeight": "667",
+    "resolution": "375x667",
+    "systemType": "iOS",
+    "phoneVision": "15.0",
+    "phoneBrand": "iPhone",
+    "position": null
+  }
+]

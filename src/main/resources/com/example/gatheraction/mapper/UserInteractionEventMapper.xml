@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.gatheraction.mapper.UserInteractionEventMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.gatheraction.entity.UserInteractionEvent">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="event_id" property="eventId" jdbcType="VARCHAR"/>
+        <result column="project_name" property="projectName" jdbcType="VARCHAR"/>
+        <result column="user_code" property="userCode" jdbcType="VARCHAR"/>
+        <result column="user_info" property="userInfo" jdbcType="VARCHAR"/>
+        <result column="action_type" property="actionType" jdbcType="VARCHAR"/>
+        <result column="page_url" property="pageUrl" jdbcType="VARCHAR"/>
+        <result column="element_text" property="elementText" jdbcType="VARCHAR"/>
+        <result column="element_event" property="elementEvent" jdbcType="VARCHAR"/>
+        <result column="img_src" property="imgSrc" jdbcType="VARCHAR"/>
+        <result column="business_data" property="businessData" jdbcType="VARCHAR"/>
+        <result column="avail_width" property="availWidth" jdbcType="VARCHAR"/>
+        <result column="avail_height" property="availHeight" jdbcType="VARCHAR"/>
+        <result column="resolution" property="resolution" jdbcType="VARCHAR"/>
+        <result column="system_type" property="systemType" jdbcType="VARCHAR"/>
+        <result column="phone_brand" property="phoneBrand" jdbcType="VARCHAR"/>
+        <result column="phone_version" property="phoneVersion" jdbcType="VARCHAR"/>
+        <result column="latitude" property="latitude" jdbcType="DECIMAL"/>
+        <result column="longitude" property="longitude" jdbcType="DECIMAL"/>
+        <result column="position_json" property="positionJson" jdbcType="VARCHAR"/>
+        <result column="event_time" property="eventTime" jdbcType="BIGINT"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, event_id, project_name, user_code, user_info, action_type, page_url,
+        element_text, element_event, img_src, business_data, avail_width, avail_height,
+        resolution, system_type, phone_brand, phone_version, latitude, longitude,
+        position_json, event_time, created_at
+    </sql>
+
+    <!-- 插入用户交互事件 -->
+    <insert id="insert" parameterType="com.example.gatheraction.entity.UserInteractionEvent">
+        INSERT INTO user_interaction_events (
+            id, event_id, project_name, user_code, user_info, action_type, page_url,
+            element_text, element_event, img_src, business_data, avail_width, avail_height,
+            resolution, system_type, phone_brand, phone_version, latitude, longitude,
+            position_json, event_time
+        ) VALUES (
+            #{id}, #{eventId}, #{projectName}, #{userCode}, #{userInfo}, #{actionType}, #{pageUrl},
+            #{elementText}, #{elementEvent}, #{imgSrc}, #{businessData}, #{availWidth}, #{availHeight},
+            #{resolution}, #{systemType}, #{phoneBrand}, #{phoneVersion}, #{latitude}, #{longitude},
+            #{positionJson}, #{eventTime}
+        )
+    </insert>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_interaction_events
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据ID删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM user_interaction_events WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID更新 -->
+    <update id="updateById" parameterType="com.example.gatheraction.entity.UserInteractionEvent">
+        UPDATE user_interaction_events
+        <set>
+            <if test="eventId != null">event_id = #{eventId},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="userCode != null">user_code = #{userCode},</if>
+            <if test="userInfo != null">user_info = #{userInfo},</if>
+            <if test="actionType != null">action_type = #{actionType},</if>
+            <if test="pageUrl != null">page_url = #{pageUrl},</if>
+            <if test="elementText != null">element_text = #{elementText},</if>
+            <if test="elementEvent != null">element_event = #{elementEvent},</if>
+            <if test="imgSrc != null">img_src = #{imgSrc},</if>
+            <if test="businessData != null">business_data = #{businessData},</if>
+            <if test="availWidth != null">avail_width = #{availWidth},</if>
+            <if test="availHeight != null">avail_height = #{availHeight},</if>
+            <if test="resolution != null">resolution = #{resolution},</if>
+            <if test="systemType != null">system_type = #{systemType},</if>
+            <if test="phoneBrand != null">phone_brand = #{phoneBrand},</if>
+            <if test="phoneVersion != null">phone_version = #{phoneVersion},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="positionJson != null">position_json = #{positionJson},</if>
+            <if test="eventTime != null">event_time = #{eventTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据项目名称和用户编码查询 -->
+    <select id="selectByProjectAndUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        <if test="userCode != null and userCode != ''">
+            AND user_code = #{userCode}
+        </if>
+        ORDER BY created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 根据事件类型查询 -->
+    <select id="selectByActionType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_interaction_events
+        WHERE action_type = #{actionType}
+        <if test="projectName != null and projectName != ''">
+            AND project_name = #{projectName}
+        </if>
+        ORDER BY created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 根据时间范围查询 -->
+    <select id="selectByTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_interaction_events
+        WHERE event_time BETWEEN #{startTime} AND #{endTime}
+        <if test="projectName != null and projectName != ''">
+            AND project_name = #{projectName}
+        </if>
+        ORDER BY event_time DESC
+    </select>
+
+    <!-- 批量插入 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO user_interaction_events (
+            id, event_id, project_name, user_code, user_info, action_type, page_url,
+            element_text, element_event, img_src, business_data, avail_width, avail_height,
+            resolution, system_type, phone_brand, phone_version, latitude, longitude,
+            position_json, event_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id}, #{item.eventId}, #{item.projectName}, #{item.userCode}, #{item.userInfo},
+                #{item.actionType}, #{item.pageUrl}, #{item.elementText}, #{item.elementEvent},
+                #{item.imgSrc}, #{item.businessData}, #{item.availWidth}, #{item.availHeight},
+                #{item.resolution}, #{item.systemType}, #{item.phoneBrand}, #{item.phoneVersion},
+                #{item.latitude}, #{item.longitude}, #{item.positionJson}, #{item.eventTime}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 统计查询 -->
+    <select id="countByProjectAndDate" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        AND DATE(created_at) = #{date}
+        <if test="actionType != null and actionType != ''">
+            AND action_type = #{actionType}
+        </if>
+    </select>
+
+    <!-- 1. 按项目统计去重用户数（以user_info->userCode优先，其次user_code） -->
+    <select id="countUsersByProject" resultType="java.util.Map">
+        SELECT project_name as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        GROUP BY project_name
+        ORDER BY value DESC
+    </select>
+
+    <!-- 2. 同一项目内，按business_data统计去重用户数 -->
+    <select id="countUsersByBusinessData" resultType="java.util.Map">
+        SELECT business_data as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY business_data
+        ORDER BY value DESC
+    </select>
+
+    <!-- 3. 同一项目内，按system_type统计去重用户数 -->
+    <select id="countUsersBySystemType" resultType="java.util.Map">
+        SELECT system_type as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY system_type
+        ORDER BY value DESC
+    </select>
+
+    <!-- 4. 同一项目内，按resolution统计去重用户数 -->
+    <select id="countUsersByResolution" resultType="java.util.Map">
+        SELECT resolution as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY resolution
+        ORDER BY value DESC
+    </select>
+
+    <!-- 5. 同一项目内，按element_text统计去重用户数 -->
+    <select id="countUsersByElementText" resultType="java.util.Map">
+        SELECT element_text as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY element_text
+        ORDER BY value DESC
+    </select>
+
+    <!-- 6. 同一项目内，按phone_brand统计去重用户数 -->
+    <select id="countUsersByPhoneBrand" resultType="java.util.Map">
+        SELECT phone_brand as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY phone_brand
+        ORDER BY value DESC
+    </select>
+
+    <!-- 7. 同一项目内，按phone_version统计去重用户数 -->
+    <select id="countUsersByPhoneVersion" resultType="java.util.Map">
+        SELECT phone_version as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY phone_version
+        ORDER BY value DESC
+    </select>
+
+    <!-- 8. 同一项目内，按小时统计去重用户数（当日24小时） -->
+    <select id="countUsersByHour" resultType="java.util.Map">
+        SELECT DATE_FORMAT(FROM_UNIXTIME(event_time/1000), '%H') as label,
+               COUNT(DISTINCT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(user_info, '$.userCode')), user_code)) as value
+        FROM user_interaction_events
+        WHERE project_name = #{projectName}
+        GROUP BY DATE_FORMAT(FROM_UNIXTIME(event_time/1000), '%H')
+        ORDER BY label
+    </select>
+
+</mapper>
